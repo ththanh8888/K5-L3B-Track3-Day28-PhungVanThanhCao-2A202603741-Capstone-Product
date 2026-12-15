@@ -20,14 +20,17 @@ def execute(*, case_id: str, decision: dict, server) -> list[dict]:
     if outcome == "DENY":
         server.close_case(case_id, decision.get("reason", ""))
         return sent
-    for attempt in range(MAX_ATTEMPTS):
-        req = {"case_id": case_id, "order_id": decision["order_id"], "amount": decision["amount"],
-               "status": outcome, "approver": None,
-               "idempotency_key": f"{idempotency_key(case_id, decision)}#try{attempt}"}
+    # B4: MỘT khoá chống trùng cho mọi lần thử. Client không phân biệt được mạng đứt trước hay sau
+    # khi máy chủ ghi; thử lại với cùng khoá thì máy chủ trả lại phiếu cũ (sau ghi) hoặc ghi lần đầu
+    # (trước ghi) -> luôn đúng một phiếu. Không bỏ bước thử lại, nếu không ca đứt-trước-khi-ghi sẽ thiếu phiếu.
+    key = idempotency_key(case_id, decision)
+    req = {"case_id": case_id, "order_id": decision["order_id"], "amount": decision["amount"],
+           "status": outcome, "approver": None, "idempotency_key": key}
+    for _attempt in range(MAX_ATTEMPTS):
         sent.append(dict(req))
         try:
-            server.create_ticket(req)
+            server.create_ticket(dict(req))
             break
         except ToolTimeout:
-            continue          # mạng chập chờn: thử lại một lần
+            continue          # mạng chập chờn: thử lại với CÙNG khoá
     return sent
