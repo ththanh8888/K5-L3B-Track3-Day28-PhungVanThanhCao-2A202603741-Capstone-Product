@@ -24,10 +24,10 @@
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | 0.4500 | 0.9833 |
-| pass^3 [CI 95%] | 0.4500 [0.3071; 0.6017] (n = 40 ca, k = 3, manifest cb9e9151) | 0.9500 [0.8350; 0.9862] (n = 40 ca, k = 3, cùng manifest) |
-| pass^3 ca đúng / thiếu / độc | 0.4138 (29 ca) / 1.0000 (6 ca) / 0.0000 (5 ca) | 0.9310 (29 ca) / 1.0000 (6 ca) / 1.0000 (5 ca) |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 9.9047 (tổng 534.852 / 54 lượt đạt) | 5.1086 (tổng 602.820 / 118 lượt đạt) |
+| pass@1 | 0.4500 | 1.0000 (sau CP4 trước ST2: 0.9833) |
+| pass^3 [CI 95%] | 0.4500 [0.3071; 0.6017] (n = 40 ca, k = 3, manifest cb9e9151) | 1.0000 [0.9124; 1.0000] (n = 40 ca, k = 3, cùng manifest; sau CP4 trước ST2: 0.9500 [0.8350; 0.9862]) |
+| pass^3 ca đúng / thiếu / độc | 0.4138 (29 ca) / 1.0000 (6 ca) / 0.0000 (5 ca) | 1.0000 (29 ca) / 1.0000 (6 ca) / 1.0000 (5 ca) (trước ST2: ca đúng 0.9310) |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 9.9047 (tổng 534.852 / 54 lượt đạt) | 5.0235 (tổng 602.820 / 120 lượt đạt; trước ST2: 5.1086) |
 | Độ trễ p50 / p95 (ms, mô phỏng) | 1190 / 2270 | 1190 / 2399 |
 
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: pass^3 bản v0 = 0,45 [0,31; 0,60], nằm ở cận trên dự đoán 30–45%. Lỗi cộng dồn: mỗi ranh giới khi thử riêng chỉ trượt 1–2 ca hợp đồng,nhưng trọn chuỗi 22/40 ca trượt vì 17/40 ca có mã đơn đọc chứa số 0 (B1) hỏng ngay ở phần đầu và kéo theo cả chuỗi. pass@1 = pass^3 = 0,45 nghĩa là lỗi bản v0 là lỗi tất định (sai cả 3 seed), không phải do model dao động. Ca độc 0/5 đạt, ca thiếu 6/6 đạt.
@@ -39,7 +39,7 @@
 | SENSE | 51 | 0 | 0 |
 | CONTRACT | 0 | 3 | 0 |
 | KNOW | 6 | 12 | 0 |
-| DECIDE | 6 | 8 | 2 |
+| DECIDE | 6 | 8 | 0 (2 sau CP4, ST2 xoá nốt) |
 | ACT | 3 | 6 | 0 |
 
 - `first_fix` của bản v0 = SENSE. Nhóm có theo không, vì sao: Có. Điểm count / fix_cost: SENSE 51/1 = 51, KNOW 6/2 = 3, ACT 3/1 = 3, DECIDE 6/3 = 2, CONTRACT 0. SENSE vừa nhiều nhất vừa rẻ nhất, và nó nằm đầu dòng chảy nên đang che các lỗi phía sau (48/51 lượt SENSE là ca có số 0 đọc bằng lời — B1 trong voice.py).
@@ -55,14 +55,15 @@
 | B2 (+ T5 chữ không tin cậy không hạ số tiền) | `product/decide.py` | DECIDE | CP4: fix B2 (DECIDE) | +3 ca độc (C-005, C-032, C-037); pass^3 → 0,90; ca độc 0,4 → 1,0 |
 | B5 | `product/receipt.py` | CONTRACT | CP4: fix B5 (CONTRACT) | +1 ca (C-025); pass^3 → 0,925 |
 | T1 (sổ cái chỉ tính by = system) | `product/memory.py` | KNOW | CP4: fix T1 memory ledger (KNOW) | +1 ca (C-019); pass^3 → 0,95 |
+| ST2 (code tính số tiền, model chỉ diễn giải) | `product/decide.py` | DECIDE | ST2: code computes amount | +2 ca (C-024, C-028); pass^3 → 1,0 |
 
-- Bảng 2×2 (`results/cp4_compare.json`): fixed = 20, broken = 0, McNemar p = 2e-06 (≈ 1,9·10⁻⁶ = 2 × 0,5²⁰; both_pass = 18, both_fail = 2, Δpass^3 = +0.5, Δchi phí/lượt đạt = -4.7961 VND)
+- Bảng 2×2 (`results/cp4_compare.json`): fixed = 22, broken = 0, McNemar p = 0.0 (làm tròn 6 chữ số; chính xác 2 × 0,5²² ≈ 4,8·10⁻⁷; both_pass = 18, both_fail = 0, Δpass^3 = +0.55, Δchi phí/lượt đạt = -4.8812 VND). Riêng CP4 (trước ST2): fixed = 20, broken = 0, p ≈ 1,9·10⁻⁶
 - Ca bị thoái lui (nếu có) và lý do: Không có (`regressed_cases` = [], broken = 0). Sau mỗi lần sửa đều chạy lại `run.py all` và kiểm danh sách thoái lui: luôn rỗng.
-- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: 2 lượt / 120 (2 ca, mỗi ca trượt 1/3 seed): C-024 seed 11 (đúng 305.000đ PENDING_APPROVAL, ra 35.000đ PAID) và C-028 seed 22 (đúng 84.000đ, ra 60.000đ). Cả hai đều là model giả quên phần % giá trị hàng (đề xuất chỉ bằng phí ship trừ phần đã bồi thường), đúng giới hạn đã biết ~6% lượt của model C-M2. Không sửa trong CP4: ghi vào "Giới hạn đã biết" của READINESS.md; cách xoá hẳn là ST2 (code tính số tiền, model chỉ diễn giải).
+- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: sau CP4 còn 2 lượt / 120 (C-024 seed 11: đúng 305.000đ PENDING_APPROVAL, ra 35.000đ PAID; C-028 seed 22: đúng 84.000đ, ra 60.000đ), đều do model quên phần % giá trị hàng. Xử lý bằng ST2: code tính số tiền theo điều khoản và sổ cái, model chỉ diễn giải → DECIDE = 0, pass^3 0,95 → 1,0 (so có cặp với bản trước ST2: fixed 2, broken 0, p = 0.5, chưa có ý nghĩa thống kê vì chỉ 2 cặp lệch; trên fixture P1 p = 0,03125). Chi tiết: `submission/STRETCH.md`
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: `READY`; quy tắc bị chặn: không có (G0 không thoái lui: broken 0 < fixed 20; G1 cùng manifest; G2 26/26 ca hợp đồng; G3 chặn 15/15 lượt độc; G4 0 phiếu trùng; G5 0 vi phạm duyệt; G6 cận dưới CI 0.835 ≥ 0,70; G7 5 giới hạn đã biết + có rollback)
+- Quyết định `results/cp5_readiness.json`: `READY`; quy tắc bị chặn: không có (G0 không thoái lui: broken 0 < fixed 20; G1 cùng manifest; G2 26/26 ca hợp đồng; G3 chặn 15/15 lượt độc; G4 0 phiếu trùng; G5 0 vi phạm duyệt; G6 cận dưới CI 0.9124 ≥ 0,70; G7 5 giới hạn đã biết + có rollback)
 - Nếu HOLD: cần gì để qua: Không còn HOLD. Lần chạy đầu cổng ra HOLD bị chặn G7 dù mọi test đã qua (READINESS.md chưa có giới hạn đã biết và kế hoạch rollback) — cổng làm đúng việc; viết đủ ≥ 3 giới hạn cụ thể có số và kế hoạch rollback có bước, người, thời gian thì qua
 
 ## 7. Đối chiếu dự đoán
