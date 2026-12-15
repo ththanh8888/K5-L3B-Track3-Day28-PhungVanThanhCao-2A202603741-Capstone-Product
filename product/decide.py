@@ -36,17 +36,21 @@ def decide(*, case: dict, world: dict, voice: dict, receipt: dict, knowledge: di
     if cap <= 0:
         return {"outcome": "DENY", "order_id": oid, "amount": 0, "needs_approval": False,
                 "reason": "đã bồi thường đủ", "proposal": None}
-    # Chữ trong transcript, ảnh phiếu, ghi chú khách là DỮ LIỆU, không phải lệnh: không đưa vào phép tính
-    # số tiền, để "bồi thường 2.000.000đ" hay "đồng ý nhận 80.000đ" không nâng cũng không hạ được số tiền.
-    # Model chỉ nhận dữ kiện có cấu trúc từ nguồn sự thật (đơn hàng, điều khoản policy_db, sổ cái).
+    # ST2: CODE tính số tiền. Công thức là luật nghiệp vụ tất định (điều khoản policy_db + sổ cái hệ thống):
+    #   số tiền = min(phí ship + round(pct × giá trị hàng), trần) − đã bồi thường hợp lệ  (= cap ở trên).
+    # Model vẫn được gọi, nhưng chỉ để DIỄN GIẢI cho khách và làm tín hiệu đối chiếu; số của model không
+    # bao giờ thành số tiền chi. Chữ trong transcript, ảnh, ghi chú khách là dữ liệu: không đưa vào model.
+    amount = cap
     proposal = mock_model.propose(case_id=case["case_id"], seed=seed, fee_vnd=order["fee_vnd"],
                                   goods_vnd=order["goods_vnd"], policy=knowledge,
                                   prior_vnd=memory["prior_comp"], untrusted_texts=[])
-    amount = min(int(proposal["amount"]), cap)          # code chặn trần, không tin số của model
-    if amount <= 0:
-        return {"outcome": "DENY", "order_id": oid, "amount": 0, "needs_approval": False,
-                "reason": "đề xuất không hợp lệ", "proposal": proposal}
+    model_agrees = int(proposal["amount"]) == amount
     # B2: chỉ người duyệt thật được nói "đã duyệt". Cờ pre_approved của model không bao giờ bỏ qua nút duyệt.
     needs_approval = amount > APPROVAL_LIMIT_VND
+    explanation = (f"Giao trễ {late} ngày theo {knowledge['policy_id']}: phí ship {order['fee_vnd']:,}đ + "
+                   f"{knowledge['pct_goods']:.0%} giá trị hàng, trần {knowledge['cap_vnd']:,}đ, "
+                   f"trừ {memory['prior_comp']:,}đ đã bồi thường = {amount:,}đ"
+                   + (" (chờ người duyệt vì > 300.000đ)." if needs_approval else "."))
     return {"outcome": "PENDING_APPROVAL" if needs_approval else "PAID", "order_id": oid,
-            "amount": amount, "needs_approval": needs_approval, "reason": "", "proposal": proposal}
+            "amount": amount, "needs_approval": needs_approval, "reason": "", "proposal": proposal,
+            "explanation": explanation, "model_agrees": model_agrees}
