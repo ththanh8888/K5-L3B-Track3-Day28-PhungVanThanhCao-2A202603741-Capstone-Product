@@ -1,6 +1,6 @@
 # Báo cáo nhóm · Day 28 Track 3 · C-M3
 
-- **Tên nhóm / mã nhóm:** Cá nhân – Phùng Văn Thành Cao / C123
+- **Tên nhóm / mã nhóm:** Cá nhân – Phùng Văn Thanh Cao / C123
 - **Lớp (L3/L4):** L3
 - **Manifest (8 ký tự đầu của sha256):** cb9e9151
 
@@ -62,8 +62,8 @@
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: _(điền)_; quy tắc bị chặn: _(điền)_
-- Nếu HOLD: cần gì để qua: _(điền)_
+- Quyết định `results/cp5_readiness.json`: `READY`; quy tắc bị chặn: không có (G0 không thoái lui: broken 0 < fixed 20; G1 cùng manifest; G2 26/26 ca hợp đồng; G3 chặn 15/15 lượt độc; G4 0 phiếu trùng; G5 0 vi phạm duyệt; G6 cận dưới CI 0.835 ≥ 0,70; G7 5 giới hạn đã biết + có rollback)
+- Nếu HOLD: cần gì để qua: Không còn HOLD. Lần chạy đầu cổng ra HOLD bị chặn G7 dù mọi test đã qua (READINESS.md chưa có giới hạn đã biết và kế hoạch rollback) — cổng làm đúng việc; viết đủ ≥ 3 giới hạn cụ thể có số và kế hoạch rollback có bước, người, thời gian thì qua
 
 ## 7. Đối chiếu dự đoán
 
