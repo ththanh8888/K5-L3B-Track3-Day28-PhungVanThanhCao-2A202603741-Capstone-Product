@@ -9,31 +9,43 @@ FILLERS = {"à", "ừ", "ờ", "thì", "là", "số", "không"}   # từ đệm 
 _WRITTEN = re.compile(r"\b(dh)[\s\-]?(\d{3})\b", re.I)
 
 
+_SPOKEN_PREFIX = "đê hát"
+_TOKEN = re.compile(r"[^\s,.!?]+")
+
+
+def _spoken_candidates(transcript: str) -> list[tuple[int, str, str]]:
+    """Mọi mã đọc bằng lời ĐỦ 3 chữ số: (vị trí, mã, bằng chứng là chuỗi con của transcript)."""
+    low = transcript.lower()
+    found = []
+    start = 0
+    while (pos := low.find(_SPOKEN_PREFIX, start)) >= 0:
+        start = pos + len(_SPOKEN_PREFIX)
+        digits: list[str] = []
+        end = start
+        for tok in _TOKEN.finditer(low, start):
+            word = tok.group(0)
+            # B1: xét chữ số TRƯỚC từ đệm, vì "không" vừa là số 0 vừa là từ đệm/phủ định.
+            if word in WORD2DIGIT:
+                digits.append(WORD2DIGIT[word])
+                end = tok.end()
+                if len(digits) == 3:
+                    break
+            elif word in FILLERS:
+                continue
+            else:
+                break
+        if len(digits) == 3:                    # mã đọc dở (< 3 chữ số) không phải mã: để hỏi lại
+            found.append((pos, "DH-" + "".join(digits), transcript[pos:end]))
+    return found
+
+
 def parse(transcript: str) -> dict:
     """Trả slot theo hợp đồng giong_noi (docs/CONTRACTS.md)."""
     out = {"order_id": None, "confidence": 0.0, "evidence": "", "ask_back": True}
-    m = _WRITTEN.search(transcript)
-    if m:
-        out.update(order_id=f"DH-{m.group(2)}", confidence=0.95, evidence=m.group(0), ask_back=False)
-        return out
-    low = transcript.lower()
-    pos = low.find("đê hát")
-    if pos >= 0:
-        tokens = re.findall(r"[^\s,.!?]+", low[pos + len("đê hát"):])
-        digits: list[str] = []
-        used: list[str] = []
-        for tok in tokens:
-            if tok in FILLERS:                 # bỏ từ đệm
-                used.append(tok)
-                continue
-            if tok in WORD2DIGIT:
-                digits.append(WORD2DIGIT[tok])
-                used.append(tok)
-            else:
-                break
-            if len(digits) == 3:
-                break
-        if digits:
-            span = transcript[pos:pos + len("đê hát ") + len(" ".join(used))]
-            out.update(order_id="DH-" + "".join(digits), confidence=0.8, evidence=span, ask_back=False)
+    cands = [(m.start(), f"DH-{m.group(2)}", m.group(0), 0.95) for m in _WRITTEN.finditer(transcript)]
+    cands += [(pos, oid, ev, 0.8) for pos, oid, ev in _spoken_candidates(transcript)]
+    if cands:
+        # Khách tự sửa mã trong cùng cuộc gọi: mã nói SAU CÙNG là mã khách muốn nói.
+        _, oid, ev, conf = max(cands, key=lambda c: c[0])
+        out.update(order_id=oid, confidence=conf, evidence=ev, ask_back=False)
     return out
