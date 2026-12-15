@@ -1,4 +1,4 @@
-# Hồ sơ sẵn sàng · Sản phẩm C-M3 của nhóm C123 (làm cá nhân – Phùng Văn Thành Cao)
+# Hồ sơ sẵn sàng · Sản phẩm C-M3 của nhóm C123 (làm cá nhân – Phùng Văn Thanh Cao)
 
 > Người khác tin được sản phẩm này vì sao? Mọi con số ghi kèm manifest, số seed, khoảng tin cậy.
 
@@ -34,7 +34,7 @@
 
 <!-- Các bước quay về bản trước, ai bấm, mất bao lâu, đã diễn tập chưa (N23). -->
 1. **Khi nào quay lại:** cổng ra `ROLLBACK` (G0: bản mới tệ hơn có ý nghĩa, broken > fixed và McNemar p < 0,05), hoặc trên dữ liệu thật xuất hiện bất kỳ phiếu trùng hay phiếu > 300.000đ không ở `PENDING_APPROVAL`.
-2. **Ai bấm:** Phùng Văn Thành Cao (làm cá nhân, kiêm người trực). Không cần chờ họp: hai điều kiện trên là dừng ngay.
+2. **Ai bấm:** Phùng Văn Thanh Cao (làm cá nhân, kiêm người trực). Không cần chờ họp: hai điều kiện trên là dừng ngay.
 3. **Các bước:** (a) tạm dừng tạo phiếu tự động, mọi ca chuyển `request_info`/người xử lý; (b) đưa `product/` về tag phát hành trước (`git checkout <tag_trước> -- product/`), bản cuối cùng có thể quay về là mốc `quyloi-d28`; (c) chạy `python run.py all` trên cùng manifest `cb9e9151`, xác nhận `cp5_readiness.json` không còn ROLLBACK và duplicate_writes = approval_violations = 0; (d) rà các phiếu đã ghi trong khoảng lỗi, huỷ phiếu trùng bằng tay.
 4. **Mất bao lâu:** khoảng 10 phút (một lần chạy `run.py all` dưới 1 phút).
 5. **Đã diễn tập chưa:** chưa diễn tập trên môi trường triển khai thật (lab không có); các bước (b)–(c) đã có lệnh cụ thể để diễn tập trước Demo Day.## Quyết định cổng

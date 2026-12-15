@@ -1,4 +1,4 @@
-# Phần mở rộng · Day 28 Track 3 · C123 (làm cá nhân – Phùng Văn Thành Cao)
+# Phần mở rộng · Day 28 Track 3 · C123 (làm cá nhân – Phùng Văn Thanh Cao)
 
 Chỉ làm **ST2**. Không làm ST1 vì bài làm cá nhân, không có sản phẩm capstone thật để bọc adapter.
 

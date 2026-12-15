@@ -1,11 +1,11 @@
 # Thành viên và phân công · Day 28 Track 3
 
-- Tên nhóm: Cá nhân – Phùng Văn Thành Cao (làm cá nhân, không làm nhóm; một người đảm nhận cả 5 vai P1–P5)
+- Tên nhóm: Cá nhân – Phùng Văn Thanh Cao (làm cá nhân, không làm nhóm; một người đảm nhận cả 5 vai P1–P5)
 - Mã nhóm (ghi giống hệt trong `TEAM.txt`): C123
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| Phùng Văn Thành Cao | 2202603741 | P1–P5 | Làm cá nhân: toàn bộ CP0–CP6 (contracts, full_chain, attribution, sửa product, compare, readiness, hồ sơ, demo) |
+| Phùng Văn Thanh Cao | 2A202603741 | P1–P5 | Làm cá nhân: toàn bộ CP0–CP6 (contracts, full_chain, attribution, sửa product, compare, readiness, hồ sơ, demo) |
 
 | Mã | Vai | Dẫn chặng | Việc chính |
 | --- | --- | --- | --- |
